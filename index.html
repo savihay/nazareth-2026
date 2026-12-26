@@ -110,7 +110,6 @@
         <a href="#timeline" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">המסלול</a>
         <a href="#logistics" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">חניה וטיפים</a>
         <a href="#phones" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">טלפונים</a>
-        <a href="#share" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">שיתוף</a>
       </nav>
 
       <!-- מד התקדמות קומפקטי וכפתור החלפת תאורה -->
@@ -235,7 +234,7 @@
           </div>
         </div>
 
-        <!-- כפתורי פעולה מהירים לשיתוף והדפסה -->
+        <!-- כפתור גישה מהירה למסלול ב-Google Maps -->
         <div class="flex flex-wrap items-center gap-3 print:hidden">
           <a id="heroRouteLink" href="#map-route" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-sm shadow-lg shadow-sky-950/30 transition-all active:scale-[0.98]">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -243,30 +242,6 @@
             </svg>
             מסלול ב־Google Maps
           </a>
-
-          <button id="heroCopyBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-pine-950 font-bold text-sm shadow-lg shadow-amber-950/30 transition-all active:scale-[0.98]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
-            העתקה לוואטסאפ
-          </button>
-
-          <a id="heroWaLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-950/30 transition-all active:scale-[0.98]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-            </svg>
-            שליחה ישירה בוואטסאפ
-          </a>
-
-          <button id="printBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 backdrop-blur-sm transition-all active:scale-[0.98]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9"/>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-              <rect x="6" y="14" width="12" height="8"/>
-            </svg>
-            הדפסה / PDF
-          </button>
         </div>
       </div>
     </section>
@@ -1089,33 +1064,6 @@
       </div>
     </section>
 
-    <!-- תיבת שיתוף מהירה לוואטסאפ -->
-    <section id="share" class="rounded-3xl bg-gradient-to-br from-emerald-50 to-stone-50 dark:from-emerald-950/35 dark:to-slate-900 border border-emerald-200/90 dark:border-emerald-800/60 p-5 sm:p-7 shadow-sm print:hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-pine-950 dark:text-white">גרסה קצרה מוכנה לוואטסאפ המשפחתי</h2>
-          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">העתיקו בלחיצה אחת או שלחו ישר לקבוצת המשפחה</p>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="copyShareBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-pine-950 text-xs sm:text-sm font-bold transition-colors shadow-sm">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            העתק הודעה
-          </button>
-          <a id="bottomWaLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
-            פתח בוואטסאפ
-          </a>
-          <button id="nativeShareBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            שיתוף
-          </button>
-        </div>
-      </div>
-
-      <!-- תצוגה מקדימה של הודעת הוואטסאפ -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 p-4 sm:p-5 text-sm leading-relaxed whitespace-pre-line text-stone-800 dark:text-stone-200 shadow-inner" id="waPreviewText"></div>
-    </section>
-
   </main>
 
   <!-- תחתית העמוד -->
@@ -1175,24 +1123,6 @@
         '&destination=' + encodeURIComponent('BIG FASHION ביג פאשן נצרת, תופיק זיאד 53, נצרת') +
         '&travelmode=driving';
 
-      // הטקסט הקצר והמסודר לשיתוף בוואטסאפ המשפחתי
-      const WHATSAPP_MESSAGE = [
-        '🎄 טיול משפחתי בנצרת – שבת, 26.12',
-        '🌤️ 18–19°C בצהריים, קריר בערב (כ־13–16°C) — תביאו עליונית חמה ומטרייה קטנה ליתר ביטחון.',
-        '',
-        "1️⃣ 13:30 | צהריים קלילים: אבו ג'אנם (פאולוס השישי 106, עד 16:45)",
-        '2️⃣ 14:30 | שוק נצרת, המסגד הלבן מבחוץ ו־Elbabour spices (רח׳ 6010 22 — השוק עד 16:00, החנות עד 16:30)',
-        '3️⃣ 15:35 | כנסיית הבשורה (אל בישארה 12 — לפני הסגירה ב־16:45)',
-        '4️⃣ 16:15 | מאפיית אלמשהדאוי (אל בישארה 49 — מאפים חמים לדרך, טייקאוויי בלבד)',
-        '5️⃣ 16:45 | כיכר המעיין מרים — עץ חג המולד והאורות מיד אחרי השקיעה (~16:39)',
-        '6️⃣ 17:15 | כנאפה: ממתקי בני אבו אלסעיד אלמוכתאר (פאולוס השישי 112 — ישיבה בפנים, פתוח עד חצות)',
-        '7️⃣ 18:00 | BIG FASHION נצרת — אורות חג וקניות (פתוח עד 23:00)',
-        '',
-        '🚗 חניה מומלצת במרכז: חניון המרכז (אכסאל 9) או חניון אלריאד (אל בישארה 49).',
-        '🗺️ מדריך ומפה אינטראקטיבית: https://savihay.github.io/nazareth-2026/',
-        '📍 מסלול ההליכה ב־Google Maps: ' + GMAPS_WALK_ROUTE_URL
-      ].join('\n');
-
       // מפתחות לשמירה מקומית מאובטחת (בתוך try/catch למקרה של חסימת אחסון ב-iFrame)
       const STORAGE_KEYS = {
         theme: 'nazareth2026_theme',
@@ -1246,33 +1176,6 @@
       }
 
       /**
-       * העתקה ללוח באמצעות document.execCommand('copy') לעמידות גבוהה גם ב-iFrame
-       */
-      function copyTextToClipboard(text, successMsg) {
-        try {
-          const textArea = document.createElement('textarea');
-          textArea.value = text;
-          textArea.setAttribute('readonly', '');
-          textArea.style.position = 'fixed';
-          textArea.style.top = '-9999px';
-          textArea.style.opacity = '0';
-          document.body.appendChild(textArea);
-          textArea.focus();
-          textArea.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(textArea);
-
-          if (ok) {
-            showToast(successMsg || 'הודעת הוואטסאפ הועתקה ללוח!');
-          } else {
-            showToast('לא ניתן היה להעתיק אוטומטית — סמנו את הטקסט למטה');
-          }
-        } catch (err) {
-          showToast('לא ניתן היה להעתיק אוטומטית — סמנו את הטקסט למטה');
-        }
-      }
-
-      /**
        * ניהול מצב תצוגה ("מצב יום" / "אורות ערב")
        */
       function initTheme() {
@@ -1307,68 +1210,6 @@
             applyTheme(nextMode);
             safeSetStorage(STORAGE_KEYS.theme, nextMode);
             showToast(nextMode === 'dark' ? 'מצב אורות ערב פעיל ✨' : 'מצב יום בהיר פעיל');
-          });
-        }
-      }
-
-      /**
-       * מילוי תיבת הוואטסאפ וקישורי השיתוף הישירים
-       */
-      function initShareTools() {
-        const waPreview = document.getElementById('waPreviewText');
-        if (waPreview) {
-          waPreview.textContent = WHATSAPP_MESSAGE;
-        }
-
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(WHATSAPP_MESSAGE);
-        const heroWa = document.getElementById('heroWaLink');
-        const bottomWa = document.getElementById('bottomWaLink');
-        if (heroWa) heroWa.href = waUrl;
-        if (bottomWa) bottomWa.href = waUrl;
-
-        const heroCopyBtn = document.getElementById('heroCopyBtn');
-        const copyShareBtn = document.getElementById('copyShareBtn');
-        const nativeShareBtn = document.getElementById('nativeShareBtn');
-        const printBtn = document.getElementById('printBtn');
-
-        if (heroCopyBtn) {
-          heroCopyBtn.addEventListener('click', function () {
-            copyTextToClipboard(WHATSAPP_MESSAGE, 'המסלול הועתק לוואטסאפ!');
-          });
-        }
-
-        if (copyShareBtn) {
-          copyShareBtn.addEventListener('click', function () {
-            copyTextToClipboard(WHATSAPP_MESSAGE, 'הודעת הוואטסאפ הועתקה ללוח!');
-          });
-        }
-
-        if (nativeShareBtn) {
-          nativeShareBtn.addEventListener('click', function () {
-            try {
-              if (navigator.share) {
-                navigator.share({
-                  title: 'מסלול משפחתי בנצרת – שבת, 26.12',
-                  text: WHATSAPP_MESSAGE
-                }).catch(function () {
-                  // המשתמש ביטל את השיתוף — אין צורך בהתראה
-                });
-              } else {
-                copyTextToClipboard(WHATSAPP_MESSAGE, 'הועתק לשיתוף ידני (דפדפן לא תומך בשיתוף ישיר)');
-              }
-            } catch (err) {
-              copyTextToClipboard(WHATSAPP_MESSAGE, 'הועתק לשיתוף!');
-            }
-          });
-        }
-
-        if (printBtn) {
-          printBtn.addEventListener('click', function () {
-            try {
-              window.print();
-            } catch (err) {
-              showToast('השתמשו בפקודת ההדפסה של הדפדפן (Ctrl/Cmd + P)');
-            }
           });
         }
       }
@@ -1750,7 +1591,6 @@
       document.addEventListener('DOMContentLoaded', function () {
         initTheme();
         initRouteMap();
-        initShareTools();
         initFilters();
         initVisitedTracker();
         initPackingChecklist();
