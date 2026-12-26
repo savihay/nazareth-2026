@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="scroll-smooth">
+<head>
+  <!-- הגדרות בסיס ותאימות למובייל -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מסלול משפחתי בנצרת | 26.12.2026</title>
+
+  <!-- טעינת גופנים בעברית (Heebo) ובאנגלית/מספרים (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- טעינת Tailwind CSS והגדרת ערכת העיצוב החגיגית -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // קונפיגורציה של Tailwind לתמיכה במצב כהה ("אורות ערב") ובגופן Heebo/Inter
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              50: '#f0f7f4',
+              100: '#daece4',
+              200: '#b7daca',
+              600: '#1f6e52',
+              700: '#195742',
+              800: '#134232',
+              900: '#0d2e23',
+              950: '#071b15',
+            },
+            gold: {
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#f5b041',
+              500: '#d9901b',
+              600: '#b8730d',
+            }
+          },
+          animation: {
+            'twinkle-slow': 'pulse 3.6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'twinkle-mid': 'pulse 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'twinkle-fast': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet למפת מסלול אינטראקטיבית -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- הגדרות הדפסה נקיות לשמירה ל-PDF (שאר העיצוב מבוצע ב-Tailwind בלבד) -->
+  <style>
+    .leaflet-popup-content-wrapper {
+      border-radius: 1rem;
+      font-family: 'Heebo', 'Inter', system-ui, sans-serif;
+      direction: rtl;
+      text-align: right;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+    }
+    .dark .leaflet-tile-pane {
+      filter: brightness(0.86) contrast(1.06) saturate(0.85);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      a[href^="http"]::after {
+        content: "";
+      }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-slate-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen selection:bg-amber-200 selection:text-pine-950">
+
+  <!-- סרגל ניווט עליון דביק -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-lg bg-white/85 dark:bg-slate-900/85 border-b border-stone-200/80 dark:border-slate-800/80 print:hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- סמל מותג קטן וקישור למעלה -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-pine-700 to-pine-900 dark:from-amber-400 dark:to-amber-600 text-amber-200 dark:text-slate-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <!-- אייקון עץ חג מינימליסטי (SVG) -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l3.2 5.5h-2l3.3 5.2h-2.3l3.8 5.8H13v3.5h-2v-3.5H6l3.8-5.8H7.5l3.3-5.2h-2L12 2z"/>
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm sm:text-base text-pine-900 dark:text-stone-100">נצרת 2026</div>
+          <div class="text-[11px] font-medium text-stone-500 dark:text-stone-400">שבת, 26 בדצמבר</div>
+        </div>
+      </a>
+
+      <!-- קישורי קפיצה מהירים (מוצגים ממסך בינוני ומעלה) -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-stone-600 dark:text-stone-300" aria-label="ניווט בעמוד">
+        <a href="#overview" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">תרשים</a>
+        <a href="#map-route" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">מפת המסלול</a>
+        <a href="#timeline" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">המסלול</a>
+        <a href="#logistics" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">חניה וטיפים</a>
+        <a href="#phones" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">טלפונים</a>
+        <a href="#share" class="px-3 py-2 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">שיתוף</a>
+      </nav>
+
+      <!-- מד התקדמות קומפקטי וכפתור החלפת תאורה -->
+      <div class="flex items-center gap-2">
+        <div id="navProgressBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-pine-50 text-pine-800 dark:bg-pine-900/60 dark:text-amber-200 border border-pine-200/70 dark:border-pine-700/60">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="navProgressText">0/7 תחנות</span>
+        </div>
+
+        <button id="themeToggle" type="button" aria-label="החלפת מצב תצוגה בהיר או כהה" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-amber-200 transition-colors border border-stone-200/70 dark:border-slate-700">
+          <!-- אייקון ירח / שמש -->
+          <svg id="iconMoon" class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <span class="hidden sm:inline" id="themeToggleLabel">אורות ערב</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-16 space-y-8 sm:space-y-10">
+
+    <!-- אזור פתיחה חגיגי (Hero) -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-pine-950 via-pine-900 to-emerald-950 text-white shadow-xl border border-pine-800/80 print-break-inside-avoid">
+      <!-- אפקט בוקה ואורות חג מוזהבים ברקע (ללא תמונות חיצוניות) -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-20 -start-16 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl"></div>
+        <div class="absolute -bottom-24 -end-16 w-80 h-80 rounded-full bg-emerald-400/15 blur-3xl"></div>
+        <div class="absolute top-1/2 end-1/4 w-48 h-48 rounded-full bg-amber-300/10 blur-2xl"></div>
+        <!-- נקודות תאורה עדינות מנצנצות -->
+        <span class="absolute top-8 start-[15%] w-2 h-2 rounded-full bg-amber-300/80 shadow-[0_0_10px_2px_rgba(251,191,36,0.6)] animate-twinkle-slow"></span>
+        <span class="absolute top-16 start-[42%] w-1.5 h-1.5 rounded-full bg-amber-100/80 shadow-[0_0_8px_2px_rgba(254,243,199,0.6)] animate-twinkle-fast"></span>
+        <span class="absolute top-12 end-[20%] w-2.5 h-2.5 rounded-full bg-amber-400/75 shadow-[0_0_12px_3px_rgba(245,176,65,0.5)] animate-twinkle-mid"></span>
+        <span class="absolute bottom-14 start-[28%] w-1.5 h-1.5 rounded-full bg-emerald-200/70 shadow-[0_0_8px_2px_rgba(167,243,208,0.5)] animate-twinkle-mid"></span>
+        <span class="absolute bottom-10 end-[12%] w-2 h-2 rounded-full bg-amber-200/80 shadow-[0_0_10px_2px_rgba(253,230,138,0.5)] animate-twinkle-slow"></span>
+        <!-- קווי איור SVG של קשתות ואור כוכב עדין -->
+        <svg class="hidden md:block absolute end-6 bottom-0 h-64 w-64 text-amber-300/10" viewBox="0 0 200 200" fill="none">
+          <path d="M100 10L106 30L126 36L106 42L100 62L94 42L74 36L94 30L100 10Z" fill="currentColor"/>
+          <path d="M100 62L130 112H112L144 162H56L88 112H70L100 62Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="92" y="162" width="16" height="22" rx="2" stroke="currentColor" stroke-width="2"/>
+          <circle cx="100" cy="96" r="3" fill="currentColor"/>
+          <circle cx="84" cy="136" r="3" fill="currentColor"/>
+          <circle cx="116" cy="142" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="relative z-10 p-6 sm:p-10 md:p-12">
+        <!-- תגיות פתיחה -->
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 backdrop-blur-sm">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6L12 2z"/>
+            </svg>
+            מדריך טיול משפחתי לשיתוף
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/15 backdrop-blur-sm">
+            שבת, 26 בדצמבר 2026
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight mb-4 max-w-2xl">
+          מסלול משפחתי בנצרת:
+          <span class="block text-transparent bg-clip-text bg-gradient-to-l from-amber-200 via-amber-300 to-yellow-100 mt-1">
+            טעמים, סמטאות ואורות חג המולד
+          </span>
+        </h1>
+
+        <p class="text-sm sm:text-base md:text-lg text-emerald-50/90 leading-relaxed max-w-2xl mb-7 font-light">
+          יום־ערב רגוע, קליל וטעים לכל המשפחה — מארוחת צהריים קלילה ושוק התבלינים העתיק, דרך מאפים חמים מהטאבון ובזיליקת הבשורה, ועד כנאפה מתוקה ועץ חג המולד המואר אחרי השקיעה.
+        </p>
+
+        <!-- כרטיסיות נתונים מהירות (שקיעה, מזג אוויר, אופי המסלול) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+            <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold mb-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              צהריים (12:00–16:00)
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold" dir="ltr">18–19°C</div>
+            <div class="text-[11px] text-emerald-100/80">מעונן חלקית · נעים להליכה</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+            <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold mb-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/>
+              </svg>
+              שקיעה משוערת
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold">~16:39</div>
+            <div class="text-[11px] text-emerald-100/80">תזמון מושלם למעיין מרים</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+            <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold mb-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              ערב (17:00–20:00)
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold" dir="ltr">13–17°C</div>
+            <div class="text-[11px] text-emerald-100/80">קריר בלילה (~12°C) · עליונית</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5">
+            <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold mb-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              זמני המסלול
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold" dir="ltr">13:30–19:30</div>
+            <div class="text-[11px] text-emerald-100/80">7 תחנות · הליכה + נסיעה קצרה</div>
+          </div>
+        </div>
+
+        <!-- כפתורי פעולה מהירים לשיתוף והדפסה -->
+        <div class="flex flex-wrap items-center gap-3 print:hidden">
+          <a id="heroRouteLink" href="#map-route" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-sm shadow-lg shadow-sky-950/30 transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            מסלול ב־Google Maps
+          </a>
+
+          <button id="heroCopyBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-pine-950 font-bold text-sm shadow-lg shadow-amber-950/30 transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            העתקה לוואטסאפ
+          </button>
+
+          <a id="heroWaLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-950/30 transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            שליחה ישירה בוואטסאפ
+          </a>
+
+          <button id="printBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 backdrop-blur-sm transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            הדפסה / PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- טיפ לאווירת החג -->
+    <section class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800/60 p-4 sm:p-5 flex gap-3.5 items-start shadow-sm print-break-inside-avoid">
+      <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-400/25 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6L12 2z"/>
+        </svg>
+      </div>
+      <div class="text-sm leading-relaxed text-amber-950 dark:text-amber-100/90">
+        <strong class="font-bold text-amber-900 dark:text-amber-200">טיפ לאווירת החג:</strong>
+        חג המולד הקתולי חל אתמול (25.12) וחג המולד האורתודוקסי נחגג ב־7 בינואר, כך שנצרת נשארת מקושטת ומוארת גם בשבת. שווקי פסטיבל זמניים בעיר העתיקה כבר הסתיימו, אך האורות, עץ החג המרכזי והאווירה בכיכר המעיין ובמתחם ביג פאשן בשיאם. סיכוי נמוך מאוד לגשם בצהריים — מומלץ להביא עליונית חמה לערב ואפשרות למטרייה קטנה ליתר ביטחון.
+      </div>
+    </section>
+
+    <!-- תרשים מסלול סכמטי ומהיר במבט על -->
+    <section id="overview" class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm print-break-inside-avoid">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-pine-950 dark:text-white">המסלול במבט מהיר</h2>
+          <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400">תחנות 1–6 בהליכה נעימה במרכז העיר · תחנה 7 בנסיעה קצרה לביג פאשן</p>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-pine-700 dark:bg-emerald-400"></span>
+            הליכה (1–6)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            אחרי השקיעה
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 dark:bg-sky-400"></span>
+            נסיעה קצרה (7)
+          </span>
+        </div>
+      </div>
+
+      <!-- תצוגת צעדים רספונסיבית המחולקת יפה וללא גלילה אופקית מיותרת -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        <a href="#stop-1" class="group rounded-2xl p-3 bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 hover:border-pine-300 dark:hover:border-pine-700 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-pine-800 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold flex items-center justify-center">1</span>
+            <span class="text-xs font-bold text-pine-700 dark:text-emerald-300">13:30</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white group-hover:text-pine-800 dark:group-hover:text-emerald-200 truncate">אבו ג'אנם</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">צהריים קלילים</div>
+        </a>
+
+        <a href="#stop-2" class="group rounded-2xl p-3 bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 hover:border-pine-300 dark:hover:border-pine-700 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-pine-800 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold flex items-center justify-center">2</span>
+            <span class="text-xs font-bold text-pine-700 dark:text-emerald-300">14:30</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white group-hover:text-pine-800 dark:group-hover:text-emerald-200 truncate">השוק ותבלינים</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">מסגד + Elbabour</div>
+        </a>
+
+        <a href="#stop-3" class="group rounded-2xl p-3 bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 hover:border-pine-300 dark:hover:border-pine-700 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-pine-800 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold flex items-center justify-center">3</span>
+            <span class="text-xs font-bold text-pine-700 dark:text-emerald-300">15:35</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white group-hover:text-pine-800 dark:group-hover:text-emerald-200 truncate">כנסיית הבשורה</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">עד 16:45</div>
+        </a>
+
+        <a href="#stop-4" class="group rounded-2xl p-3 bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 hover:border-pine-300 dark:hover:border-pine-700 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-pine-800 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold flex items-center justify-center">4</span>
+            <span class="text-xs font-bold text-pine-700 dark:text-emerald-300">16:15</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white group-hover:text-pine-800 dark:group-hover:text-emerald-200 truncate">אלמשהדאוי מאפיה</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">מאפים לדרך</div>
+        </a>
+
+        <a href="#stop-5" class="group rounded-2xl p-3 bg-amber-50/80 dark:bg-amber-950/30 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 border border-amber-200 dark:border-amber-700/60 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-amber-500 text-pine-950 text-xs font-bold flex items-center justify-center">5</span>
+            <span class="text-xs font-bold text-amber-700 dark:text-amber-300">16:45</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white truncate">כיכר מעיין מרים</div>
+          <div class="text-[11px] text-amber-700 dark:text-amber-300 truncate">עץ ואורות · שקיעה</div>
+        </a>
+
+        <a href="#stop-6" class="group rounded-2xl p-3 bg-amber-50/60 dark:bg-amber-950/25 hover:bg-amber-100/70 dark:hover:bg-amber-900/35 border border-amber-200/80 dark:border-amber-700/50 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-amber-500 text-pine-950 text-xs font-bold flex items-center justify-center">6</span>
+            <span class="text-xs font-bold text-amber-700 dark:text-amber-300">17:15</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white truncate">ממתקי אלמוכתאר</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">כנאפה בישיבה</div>
+        </a>
+
+        <a href="#stop-7" class="col-span-2 sm:col-span-2 lg:col-span-1 group rounded-2xl p-3 bg-sky-50/70 dark:bg-sky-950/30 hover:bg-sky-100/70 dark:hover:bg-sky-900/40 border border-sky-200/80 dark:border-sky-800/60 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-full bg-sky-600 dark:bg-sky-400 text-white dark:text-slate-950 text-xs font-bold flex items-center justify-center">7</span>
+            <span class="text-xs font-bold text-sky-700 dark:text-sky-300">18:00</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900 dark:text-white truncate">BIG FASHION</div>
+          <div class="text-[11px] text-sky-700 dark:text-sky-300 truncate">רכב · עד 23:00</div>
+        </a>
+      </div>
+
+      <!-- פס התקדמות אינטראקטיבי ליום הטיול -->
+      <div class="mt-5 pt-4 border-t border-stone-100 dark:border-slate-800 print:hidden">
+        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+          <span class="text-stone-600 dark:text-stone-300">מעקב התקדמות בטיול (אפשר לסמן בכל תחנה "ביקרנו")</span>
+          <div class="flex items-center gap-3">
+            <span id="progressLabel" class="text-pine-800 dark:text-amber-300 font-bold">0 מתוך 7 תחנות</span>
+            <button id="resetProgressBtn" type="button" class="text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors underline underline-offset-2 hidden">איפוס</button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full w-0 bg-gradient-to-l from-amber-400 via-emerald-500 to-pine-700 rounded-full transition-all duration-500"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- מפת המסלול האינטראקטיבית וקישורי ניווט מרובי-תחנות ל-Google Maps -->
+    <section id="map-route" class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5 print-break-inside-avoid">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-pine-950 dark:text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            מפת המסלול וניווט ב־Google Maps
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">פתיחת המסלול המלא עם כל התחנות ישירות באפליקציית Google Maps או צפייה על המפה האינטראקטיבית</p>
+        </div>
+
+        <!-- כפתורי מיקוד מהיר במפה -->
+        <div class="flex flex-wrap gap-1.5 print:hidden">
+          <button type="button" data-map-view="walk" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pine-800 text-white dark:bg-amber-400 dark:text-pine-950 transition-colors">
+            אזור ההליכה (1–6)
+          </button>
+          <button type="button" data-map-view="all" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition-colors">
+            כל המסלול (1–7)
+          </button>
+        </div>
+      </div>
+
+      <!-- כפתורי פתיחת מסלול מרובה תחנות ב-Google Maps -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 print:hidden">
+        <a id="gmapsWalkRouteBtn" href="#" target="_blank" rel="noopener noreferrer" class="group rounded-2xl p-4 bg-gradient-to-br from-pine-800 to-pine-900 hover:from-pine-700 hover:to-pine-800 text-white shadow-sm transition-all flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold text-amber-200 mb-0.5">מומלץ · הליכה ברגל</div>
+            <div class="font-extrabold text-sm sm:text-base">מסלול הליכה (תחנות 1–6)</div>
+            <div class="text-[11px] text-emerald-100/80 mt-0.5">אבו ג'אנם ← השוק ← הבשורה ← מאפייה ← המעיין ← אלמוכתאר</div>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-white/15 group-hover:bg-white/25 flex items-center justify-center shrink-0 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          </span>
+        </a>
+
+        <a id="gmapsParkingLoopBtn" href="#" target="_blank" rel="noopener noreferrer" class="group rounded-2xl p-4 bg-amber-50 hover:bg-amber-100/80 dark:bg-amber-950/35 dark:hover:bg-amber-900/45 border border-amber-200 dark:border-amber-700/60 text-amber-950 dark:text-amber-100 transition-all flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-0.5">מסלול מעגלי · כולל חניה</div>
+            <div class="font-extrabold text-sm sm:text-base">מחניון המרכז וחזרה לרכב</div>
+            <div class="text-[11px] text-amber-900/75 dark:text-amber-200/80 mt-0.5">יציאה מחניון המרכז ← כל תחנות 1–6 ← חזרה לחניון</div>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-amber-400/30 dark:bg-amber-500/25 text-amber-900 dark:text-amber-200 flex items-center justify-center shrink-0 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </span>
+        </a>
+
+        <a id="gmapsDriveBigBtn" href="#" target="_blank" rel="noopener noreferrer" class="group rounded-2xl p-4 bg-sky-50 hover:bg-sky-100/80 dark:bg-sky-950/35 dark:hover:bg-sky-900/45 border border-sky-200 dark:border-sky-800/60 text-sky-950 dark:text-sky-100 transition-all flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300 mb-0.5">נסיעה קצרה ברכב</div>
+            <div class="font-extrabold text-sm sm:text-base">ממרכז העיר ל־BIG FASHION</div>
+            <div class="text-[11px] text-sky-900/75 dark:text-sky-200/80 mt-0.5">מחניון המרכז לתופיק זיאד 53 (תחנה 7)</div>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <!-- מפה אינטראקטיבית מוטמעת -->
+      <div class="relative rounded-2xl overflow-hidden border border-stone-200 dark:border-slate-700 shadow-inner">
+        <div id="routeMap" class="w-full h-[360px] sm:h-[430px] z-10 bg-stone-100 dark:bg-slate-800"></div>
+      </div>
+
+      <!-- מקרא קצר מתחת למפה -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-pine-800 inline-block"></span> תחנות יום (1–4)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> שקיעה וערב (5–6)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span> ביג פאשן ברכב (7)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-md bg-slate-700 text-white text-[10px] font-bold inline-flex items-center justify-center">P</span> חניונים</span>
+        </div>
+        <span>לחצו על כל נקודה במפה לפרטים וניווט ישיר</span>
+      </div>
+    </section>
+
+    <!-- סרגל סינון לפי סוג תחנה -->
+    <section id="timeline" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-pine-950 dark:text-white">תחנות המסלול לפי שעות</h2>
+          <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">כל הכתובות, השעות בשבת, מספרי הטלפון וקישורי הניווט הישירים למפות.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 print:hidden" role="tablist" aria-label="סינון תחנות">
+          <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-pine-800 text-white dark:bg-amber-400 dark:text-pine-950 shadow-sm transition-colors">
+            הכל (7)
+          </button>
+          <button type="button" data-filter="food" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-slate-700 hover:border-pine-300 dark:hover:border-amber-500/50 transition-colors">
+            אוכל ומתוקים
+          </button>
+          <button type="button" data-filter="heritage" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-slate-700 hover:border-pine-300 dark:hover:border-amber-500/50 transition-colors">
+            שוק ואתרים
+          </button>
+          <button type="button" data-filter="lights" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-slate-700 hover:border-pine-300 dark:hover:border-amber-500/50 transition-colors">
+            אווירת חג
+          </button>
+        </div>
+      </div>
+
+      <!-- ציר הזמן האנכי (Timeline) -->
+      <div class="relative space-y-5 before:content-[''] before:hidden sm:before:block before:absolute before:top-6 before:bottom-6 before:start-[1.6rem] before:w-0.5 before:bg-gradient-to-b before:from-pine-300 before:via-amber-300 before:to-sky-300 dark:before:from-pine-700 dark:before:via-amber-500/60 dark:before:to-sky-600/60">
+
+        <!-- ================= תחנה 1: אבו ג'אנם ================= -->
+        <article id="stop-1" data-category="food" data-stop-id="1" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <!-- מספר תחנה על הציר -->
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-pine-800 dark:bg-emerald-600 text-white font-black text-lg items-center justify-center shadow-md ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            1
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-pine-800 text-white text-xs font-black items-center justify-center">1</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-pine-50 text-pine-800 dark:bg-pine-900/70 dark:text-emerald-200 border border-pine-200/80 dark:border-pine-700/60">13:30</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-stone-300">אוכל קליל בישיבה</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                  ★ 4.8
+                </span>
+              </div>
+
+              <button type="button" data-check-btn="1" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-1">
+              ארוחת צהריים קלילה: אבו ג'אנם
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-3">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                פאולוס השישי 106, נצרת
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                שבת: 08:00–16:45
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-4">
+              ארוחה קלילה, מהירה ונוחה למשפחה — חומוס, מסבחה, פלאפל, שווארמה וסלטים, במרחק הליכה קצר מהשוק ומהעיר העתיקה.
+            </p>
+
+            <!-- כפתורי ניווט וחיוג -->
+            <div class="flex flex-wrap gap-2.5 mb-4 print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4d0b046fe09b:0x2969ac5fc1002511?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחה במפות
+              </a>
+              <a href="tel:0546708378" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span dir="ltr">054-670-8378</span>
+              </a>
+            </div>
+
+            <!-- חלופה קלילה בכניסה לעיר -->
+            <div class="rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70 p-3.5 sm:p-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm">
+                  <span class="font-bold text-pine-900 dark:text-amber-300">חלופה קלילה בכניסה לעיר: מסעדת עימאד</span>
+                  <div class="text-stone-600 dark:text-stone-300 mt-0.5">תופיק זיאד 52 · שבת: 06:00–18:00 · נוחה אם תעדיפו לעצור ליד ביג פאשן לפני הכניסה למרכז.</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 print:hidden">
+                  <a href="tel:046464209" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-pine-300" dir="ltr">04-646-4209</a>
+                  <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4dd470a854b5:0x217af1bb04fb81fb?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-pine-100 dark:bg-pine-900/70 text-pine-900 dark:text-emerald-200 text-xs font-bold hover:bg-pine-200 dark:hover:bg-pine-800 transition-colors">מפות ←</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= תחנה 2: שוק, המסגד הלבן ותבלינים ================= -->
+        <article id="stop-2" data-category="heritage" data-stop-id="2" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-pine-800 dark:bg-emerald-600 text-white font-black text-lg items-center justify-center shadow-md ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            2
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-pine-800 text-white text-xs font-black items-center justify-center">2</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-pine-50 text-pine-800 dark:bg-pine-900/70 dark:text-emerald-200 border border-pine-200/80 dark:border-pine-700/60">14:30</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-stone-300">מקבץ הליכה בלב העיר העתיקה</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60">כדאי לפני 15:00</span>
+              </div>
+
+              <button type="button" data-check-btn="2" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-2">
+              שוק נצרת, המסגד הלבן ותבליני אל־באבור
+            </h3>
+            <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-4">
+              קטע הליכה צבעוני ונעים בסמטאות השוק — חשוב להתחיל לפני 15:00 כדי לתפוס את החנויות ואת חנות התבלינים פתוחות בשבת.
+            </p>
+
+            <!-- כרטיסיות משנה ל־3 העצירות בתוך השוק + טחנת הגליל -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- שוק נצרת -->
+              <div class="rounded-2xl p-4 bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h4 class="font-extrabold text-stone-900 dark:text-white text-sm sm:text-base">שוק נצרת</h4>
+                    <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full">עד 16:00</span>
+                  </div>
+                  <div class="text-[11px] text-stone-500 dark:text-stone-400 mb-1.5">רח׳ 6129 1–27 · שבת: 08:00–16:00</div>
+                  <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">סמטאות צבעוניות, כלי בית, מזכרות ובתי קפה מסורתיים.</p>
+                </div>
+                <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b7de741a7:0x7845a46e3d8413d9?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="print:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-pine-400 text-xs font-bold text-pine-800 dark:text-emerald-300 transition-colors">
+                  פתיחת שוק נצרת במפות
+                </a>
+              </div>
+
+              <!-- המסגד הלבן -->
+              <div class="rounded-2xl p-4 bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h4 class="font-extrabold text-stone-900 dark:text-white text-sm sm:text-base">המסגד הלבן</h4>
+                    <span class="text-[11px] font-semibold text-stone-600 dark:text-stone-300 bg-stone-200/70 dark:bg-slate-700 px-2 py-0.5 rounded-full">מבט מבחוץ</span>
+                  </div>
+                  <div class="text-[11px] text-stone-500 dark:text-stone-400 mb-1.5">בלב השוק העתיק</div>
+                  <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">תצפית חיצונית קצרה על המסגד ההיסטורי (הוקם ב־1785 והושלם בתחילת המאה ה־19) בדרך לתבלינים.</p>
+                </div>
+                <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b7789e0f9:0x7e5537ed3f2a5b21?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="print:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-pine-400 text-xs font-bold text-pine-800 dark:text-emerald-300 transition-colors">
+                  פתיחת המסגד הלבן במפות
+                </a>
+              </div>
+
+              <!-- Elbabour spices (הבחירה שחלי שלחה) -->
+              <div class="rounded-2xl p-4 bg-pine-50/70 dark:bg-pine-950/40 border border-pine-200 dark:border-pine-800/70 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h4 class="font-extrabold text-pine-950 dark:text-emerald-100 text-sm sm:text-base" dir="ltr">Elbabour spices</h4>
+                    <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">★ 4.6 · עד 16:30</span>
+                  </div>
+                  <div class="text-[11px] text-pine-800/80 dark:text-emerald-300/80 mb-1.5">רח׳ 6010 22 · שבת: 09:30–16:30</div>
+                  <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300">חנות התבלינים המפורסמת והאהובה בלב השוק — תבלינים טריים, תערובות מקומיות וצמחי מרפא.</p>
+                </div>
+                <div class="flex gap-2 print:hidden">
+                  <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b88af382b:0x808ee09dd365d65a?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold transition-colors">
+                    מפות
+                  </a>
+                  <a href="tel:0505744750" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-pine-200 dark:border-pine-700 text-xs font-semibold text-pine-900 dark:text-emerald-200" dir="ltr">
+                    050-574-4750
+                  </a>
+                </div>
+              </div>
+
+              <!-- Elbabour - Galilee Mill (אפשרות סמוכה) -->
+              <div class="rounded-2xl p-4 bg-stone-50 dark:bg-slate-800/60 border border-dashed border-stone-300 dark:border-slate-600 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h4 class="font-bold text-stone-800 dark:text-stone-100 text-sm sm:text-base">אפשרות סמוכה: טחנת הגליל</h4>
+                    <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">★ 4.9 · עד 17:00</span>
+                  </div>
+                  <div class="text-[11px] text-stone-500 dark:text-stone-400 mb-1.5">Elbabour - Galilee Mill · רח׳ 6101 · 09:00–17:00</div>
+                  <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">פתוחה חצי שעה יותר מאוחר בשבת — נהדרת אם התעכבתם בדרך לשוק.</p>
+                </div>
+                <div class="flex gap-2 print:hidden">
+                  <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4d191d5ecedb:0x1986f85c535f2056?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-pine-400 text-xs font-bold text-pine-800 dark:text-emerald-300 transition-colors">
+                    מפות
+                  </a>
+                  <a href="tel:0545356110" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-semibold text-stone-700 dark:text-stone-200" dir="ltr">
+                    054-535-6110
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= תחנה 3: כנסיית הבשורה ================= -->
+        <article id="stop-3" data-category="heritage" data-stop-id="3" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-pine-800 dark:bg-emerald-600 text-white font-black text-lg items-center justify-center shadow-md ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            3
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-pine-800 text-white text-xs font-black items-center justify-center">3</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-pine-50 text-pine-800 dark:bg-pine-900/70 dark:text-emerald-200 border border-pine-200/80 dark:border-pine-700/60">15:35</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-stone-300">כ־30–35 דקות</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                  ★ 4.7
+                </span>
+              </div>
+
+              <button type="button" data-check-btn="3" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-1">
+              כנסיית הבשורה (בזיליקת הבשורה)
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-3">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                אל בישארה 12, נצרת
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                שבת: 08:00–16:45 (לפי גוגל מפות)
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-3">
+              ביקור בבזיליקה המרשימה שנבנתה ב־1969, כולל מפלס הכנסייה התחתון והחצר המוקפת בפסיפסים מרהיבים מרחבי העולם.
+            </p>
+
+            <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 mb-4">
+              <strong>שים לב לשעת הסגירה:</strong> בחלק מאתרי התיירות מצוינת שעת סגירה מאוחרת יותר (18:00), אך בגוגל מפות מופיע 16:45 — התכנון מותאם לזמן הבטוח כדי שלא תיתקלו בדלת סגורה.
+            </div>
+
+            <div class="print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b5b3099fb:0xb46d3067d8d83e05?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחה במפות
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= תחנה 4: אלמשהדאוי מאפיה ================= -->
+        <article id="stop-4" data-category="food" data-stop-id="4" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-pine-800 dark:bg-emerald-600 text-white font-black text-lg items-center justify-center shadow-md ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            4
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-pine-800 text-white text-xs font-black items-center justify-center">4</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-pine-50 text-pine-800 dark:bg-pine-900/70 dark:text-emerald-200 border border-pine-200/80 dark:border-pine-700/60">16:15</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60">טייקאוויי בלבד</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                  ★ 4.8
+                </span>
+              </div>
+
+              <button type="button" data-check-btn="4" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-1">
+              אלמשהדאוי מאפיה
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-3">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                אל בישארה 49, נצרת
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                שבת: 07:00–20:00
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-4">
+              תחנה מושלמת בהמשך הרחוב — שימו לב שזהו מקום <strong>לטייקאוויי בלבד (ללא ישיבה)</strong>. קונים מאפים חמים מהטאבון, פטאייר (תרד, גבינה או עולש) ופיתות טריות לנישנוש בדרך לכיכר או לקחת הביתה.
+            </p>
+
+            <div class="flex flex-wrap gap-2.5 print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2a2bce8e65:0x3f583722623032c9?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחה במפות
+              </a>
+              <a href="tel:046462430" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span dir="ltr">04-646-2430</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- מפריד שקיעה מרהיב על הציר -->
+        <div class="relative sm:ps-16 py-1 print-break-inside-avoid">
+          <div class="rounded-2xl bg-gradient-to-l from-amber-500/20 via-orange-500/15 to-transparent dark:from-amber-400/20 dark:via-orange-400/10 border border-amber-300/60 dark:border-amber-600/40 px-4 py-2.5 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-amber-400 text-pine-950 flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/></svg>
+            </span>
+            <span class="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
+              שקיעה משוערת ב־~16:39 — עוברים לחלק המואר והקסום של הערב ✨
+            </span>
+          </div>
+        </div>
+
+        <!-- ================= תחנה 5: כיכר המעיין מרים ================= -->
+        <article id="stop-5" data-category="lights" data-stop-id="5" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-amber-500 text-pine-950 font-black text-lg items-center justify-center shadow-md shadow-amber-500/25 ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            5
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-amber-50/90 via-white to-white dark:from-amber-950/25 dark:via-slate-900 dark:to-slate-900 border border-amber-200/90 dark:border-amber-700/50 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-amber-500 text-pine-950 text-xs font-black items-center justify-center">5</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400/25 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200 border border-amber-300/60 dark:border-amber-600/50">16:45</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100/80 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">עץ החג והאורות</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-stone-300">מרחב פתוח</span>
+              </div>
+
+              <button type="button" data-check-btn="5" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-200 dark:border-amber-700/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-amber-400 dark:border-amber-500/70 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-2">
+              כיכר המעיין מרים
+            </h3>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-4">
+              עולים רגלית בהמשך רחוב אל בישארה ומגיעים ממש אחרי השקיעה (~16:39), כשהכיכר, הרחובות הסמוכים ועץ חג המולד הענק של העיר מוארים ומציעים אווירת חג חגיגית ותמונות משפחתיות נהדרות.
+            </p>
+
+            <div class="print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c29eb147d27:0xb23331b346e90198?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-pine-950 text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחת כיכר המעיין במפות
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= תחנה 6: ממתקי בני אבו אלסעיד אלמוכתאר ================= -->
+        <article id="stop-6" data-category="food" data-stop-id="6" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-amber-500 text-pine-950 font-black text-lg items-center justify-center shadow-md shadow-amber-500/25 ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            6
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-amber-500 text-pine-950 text-xs font-black items-center justify-center">6</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200 dark:border-amber-700/60">17:15</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 border border-emerald-200/70 dark:border-emerald-800/60">ישיבה בפנים ושירותים</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                  ★ 4.6
+                </span>
+              </div>
+
+              <button type="button" data-check-btn="6" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-1">
+              כנאפה ומתוקים: ממתקי בני אבו אלסעיד אלמוכתאר
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-3">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                פאולוס השישי 112, נצרת
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                שבת: 10:00–24:00
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-3">
+              הפסקה מתוקה ורגועה לכנאפה חמה, בקלאווה וקפה חם אחרי ההליכה בעיר.
+            </p>
+
+            <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 px-3.5 py-2.5 text-xs text-emerald-950 dark:text-emerald-200 mb-4">
+              <strong>חשוב בניווט:</strong> הסניף הזה ב<strong>פאולוס השישי 112</strong> כולל <strong>ישיבה בפנים</strong> ונוח במיוחד למשפחה (בניגוד לסניף תופיק זיאד 5 שהוא לקנייה/איסוף בלבד).
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b19ce6cf1:0xa4ee3f322e720806?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחה במפות (פאולוס השישי 112)
+              </a>
+              <a href="tel:049040444" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4 text-pine-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span dir="ltr">04-904-0444</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= תחנה 7: ביג פאשן נצרת ================= -->
+        <article id="stop-7" data-category="lights" data-stop-id="7" class="stop-card relative sm:ps-16 print-break-inside-avoid">
+          <div class="hidden sm:flex absolute start-0 top-5 w-[3.25rem] h-[3.25rem] rounded-2xl bg-sky-600 dark:bg-sky-500 text-white font-black text-lg items-center justify-center shadow-md shadow-sky-600/20 ring-4 ring-stone-50 dark:ring-slate-950 z-10">
+            7
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-sky-900/60 shadow-sm hover:shadow-md transition-all p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sm:hidden inline-flex w-7 h-7 rounded-lg bg-sky-600 text-white text-xs font-black items-center justify-center">7</span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200 border border-sky-200/80 dark:border-sky-800/60">18:00</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">נסיעה קצרה ברכב · סיום מואר</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                  ★ 4.4
+                </span>
+              </div>
+
+              <button type="button" data-check-btn="7" class="check-btn print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200 transition-all">
+                <span class="check-icon w-4 h-4 rounded-md border border-stone-300 dark:border-slate-600 flex items-center justify-center text-[10px]"></span>
+                <span class="check-text">סימון ביקור</span>
+              </button>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white mb-1">
+              סיום מואר: <span dir="ltr">BIG FASHION</span> ביג פאשן נצרת
+            </h3>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-3">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                תופיק זיאד 53, נצרת
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                שבת: 10:00–23:00
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-3">
+              נסיעה קצרה אל מתחם הקניות הפתוח שבכניסה לעיר, שמתקשט בדצמבר בעצי אשוח, שלג מלאכותי ואלפי אורות, עם חניה נוחה ויציאה חלקה הביתה.
+            </p>
+
+            <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50 px-3.5 py-2.5 text-xs text-sky-950 dark:text-sky-200 mb-4">
+              <strong>כדאי לבדוק מראש:</strong> מומלץ להתקשר ל־<a href="tel:0722748888" class="font-bold underline" dir="ltr">072-274-8888</a> כדי לוודא אילו דוכנים ופעילויות חג (כמו בית סנטה) פעילים ספציפית בשבת בערב שאחרי 25.12.
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 print:hidden">
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4dd5c37ede77:0xc5cab1801bfde4d7?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                פתיחה במפות
+              </a>
+              <a href="tel:0722748888" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span dir="ltr">072-274-8888</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- חניה והתנהלות + רשימת ציוד למחר -->
+    <section id="logistics" class="grid grid-cols-1 lg:grid-cols-5 gap-6 print-break-inside-avoid">
+      <!-- חניה (3 עמודות) -->
+      <div class="lg:col-span-3 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 flex items-center justify-center font-black text-lg">
+            P
+          </span>
+          <div>
+            <h2 class="text-xl font-extrabold text-pine-950 dark:text-white">חניה והתנהלות נוחה</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">מחנים פעם אחת ומטיילים בין תחנות 1–6 ברגל</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 mb-4">
+          <!-- חניון המרכז -->
+          <div class="rounded-2xl p-4 bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-stone-900 dark:text-white text-sm sm:text-base">חניון המרכז נצרת</h3>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">אכסאל 9 · כל יום: 07:00–22:00</div>
+              <p class="text-xs text-stone-600 dark:text-stone-300 mt-1">קרוב לפאולוס השישי (אבו ג'אנם, כנסיית הבשורה ואלמוכתאר).</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 print:hidden">
+              <a href="tel:046466435" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-semibold text-stone-700 dark:text-stone-200" dir="ltr">04-646-6435</a>
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4d8f8913258d:0xff95215c3e35a594?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors">מפות</a>
+            </div>
+          </div>
+
+          <!-- חניון אלריאד -->
+          <div class="rounded-2xl p-4 bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-stone-900 dark:text-white text-sm sm:text-base">חניון אלריאד</h3>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">אל בישארה 49 · שבת: 08:00–20:00</div>
+              <p class="text-xs text-stone-600 dark:text-stone-300 mt-1">צמוד למאפיית אלמשהדאוי ונגיש להליכה גם לכיכר המעיין ולשוק.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 print:hidden">
+              <a href="tel:0505850228" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-semibold text-stone-700 dark:text-stone-200" dir="ltr">050-585-0228</a>
+              <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4dd377072cb9:0x4dec078c4a26e880?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors">מפות</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-stone-100/80 dark:bg-slate-800/80 px-3.5 py-2.5 text-xs text-stone-700 dark:text-stone-300">
+          <strong>טיפ חניה לשבת:</strong> העומס סביב מרכז העיר גבוה בשבתות, ולכן עדיף לחנות פעם אחת בחניון מסודר ורק בסיום להזיז את הרכב לביג פאשן.
+        </div>
+      </div>
+
+      <!-- רשימת מה להביא (2 עמודות) -->
+      <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-10 h-10 rounded-xl bg-pine-100 dark:bg-pine-900/70 text-pine-800 dark:text-emerald-300 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-xl font-extrabold text-pine-950 dark:text-white">מה כדאי להביא?</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400">רשימה אינטראקטיבית קצרה לפני היציאה</p>
+          </div>
+        </div>
+
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/60 hover:bg-pine-50/60 dark:hover:bg-slate-800 cursor-pointer transition-colors select-none">
+              <input type="checkbox" data-pack="coat" class="pack-item w-4 h-4 accent-pine-800 dark:accent-amber-400 rounded" />
+              <span class="text-stone-700 dark:text-stone-200">עליונית חמה לערב (12–16°C)</span>
+            </label>
+          </li>
+          <li>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/60 hover:bg-pine-50/60 dark:hover:bg-slate-800 cursor-pointer transition-colors select-none">
+              <input type="checkbox" data-pack="umbrella" class="pack-item w-4 h-4 accent-pine-800 dark:accent-amber-400 rounded" />
+              <span class="text-stone-700 dark:text-stone-200">מטרייה קלה ליתר ביטחון</span>
+            </label>
+          </li>
+          <li>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/60 hover:bg-pine-50/60 dark:hover:bg-slate-800 cursor-pointer transition-colors select-none">
+              <input type="checkbox" data-pack="shoes" class="pack-item w-4 h-4 accent-pine-800 dark:accent-amber-400 rounded" />
+              <span class="text-stone-700 dark:text-stone-200">נעליים נוחות לסמטאות השוק</span>
+            </label>
+          </li>
+          <li>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/60 hover:bg-pine-50/60 dark:hover:bg-slate-800 cursor-pointer transition-colors select-none">
+              <input type="checkbox" data-pack="bag" class="pack-item w-4 h-4 accent-pine-800 dark:accent-amber-400 rounded" />
+              <span class="text-stone-700 dark:text-stone-200">תיק בד לתבלינים ומאפים מהדרך</span>
+            </label>
+          </li>
+          <li>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/60 hover:bg-pine-50/60 dark:hover:bg-slate-800 cursor-pointer transition-colors select-none">
+              <input type="checkbox" data-pack="battery" class="pack-item w-4 h-4 accent-pine-800 dark:accent-amber-400 rounded" />
+              <span class="text-stone-700 dark:text-stone-200">סוללה ניידת לתמונות באורות</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ספר טלפונים שימושי בלחיצה אחת -->
+    <section id="phones" class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm print-break-inside-avoid">
+      <h2 class="text-xl font-extrabold text-pine-950 dark:text-white mb-1">מספרי טלפון שימושיים</h2>
+      <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-4">לחיצה על כל כרטיס מפעילה חיוג מהיר מהנייד</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <a href="tel:0546708378" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">אבו ג'אנם</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">054-670-8378</span>
+        </a>
+        <a href="tel:046464209" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">מסעדת עימאד (חלופה)</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">04-646-4209</span>
+        </a>
+        <a href="tel:0505744750" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100" dir="ltr">Elbabour spices</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">050-574-4750</span>
+        </a>
+        <a href="tel:0545356110" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">טחנת הגליל (Elbabour)</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">054-535-6110</span>
+        </a>
+        <a href="tel:046462430" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">אלמשהדאוי מאפיה</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">04-646-2430</span>
+        </a>
+        <a href="tel:049040444" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">ממתקי אלמוכתאר</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">04-904-0444</span>
+        </a>
+        <a href="tel:0722748888" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">ביג פאשן נצרת</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">072-274-8888</span>
+        </a>
+        <a href="tel:046466435" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">חניון המרכז</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">04-646-6435</span>
+        </a>
+        <a href="tel:0505850228" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 hover:bg-pine-50 dark:hover:bg-pine-950/60 border border-stone-200/70 dark:border-slate-700/70 transition-colors">
+          <span class="text-sm font-bold text-stone-800 dark:text-stone-100">חניון אלריאד</span>
+          <span class="text-xs font-semibold text-pine-800 dark:text-emerald-300" dir="ltr">050-585-0228</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- תיבת שיתוף מהירה לוואטסאפ -->
+    <section id="share" class="rounded-3xl bg-gradient-to-br from-emerald-50 to-stone-50 dark:from-emerald-950/35 dark:to-slate-900 border border-emerald-200/90 dark:border-emerald-800/60 p-5 sm:p-7 shadow-sm print:hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-pine-950 dark:text-white">גרסה קצרה מוכנה לוואטסאפ המשפחתי</h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">העתיקו בלחיצה אחת או שלחו ישר לקבוצת המשפחה</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="copyShareBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine-800 hover:bg-pine-700 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-pine-950 text-xs sm:text-sm font-bold transition-colors shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            העתק הודעה
+          </button>
+          <a id="bottomWaLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm">
+            פתח בוואטסאפ
+          </a>
+          <button id="nativeShareBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            שיתוף
+          </button>
+        </div>
+      </div>
+
+      <!-- תצוגה מקדימה של הודעת הוואטסאפ -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 p-4 sm:p-5 text-sm leading-relaxed whitespace-pre-line text-stone-800 dark:text-stone-200 shadow-inner" id="waPreviewText"></div>
+    </section>
+
+  </main>
+
+  <!-- תחתית העמוד -->
+  <footer class="border-t border-stone-200/80 dark:border-slate-800 py-6 px-4 text-center text-xs text-stone-500 dark:text-stone-400">
+    <p class="font-semibold text-pine-900 dark:text-amber-300/90 mb-1">טיול משפחתי מהנה, טעים ומואר בנצרת ✨</p>
+    <p>שעות הפתיחה מבוססות על גוגל מפות ועשויות להשתנות בסופי שבוע וחגים — מומלץ לאשר טלפונית במקומות הקריטיים לפני ההגעה.</p>
+  </footer>
+
+  <!-- התראה עדינה צפה (Toast) במקום alert() -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl bg-pine-950 dark:bg-amber-400 text-white dark:text-pine-950 text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 border border-pine-700 dark:border-amber-300">
+      <svg class="w-4 h-4 text-amber-300 dark:text-pine-950 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <span id="toastText">הועתק בהצלחה!</span>
+    </div>
+  </div>
+
+  <!-- לוגיקה אינטראקטיבית של העמוד -->
+  <script>
+    (function () {
+      'use strict';
+
+      // קישורי מסלול מרובי תחנות ב-Google Maps Directions
+      const GMAPS_WALK_ROUTE_URL =
+        'https://www.google.com/maps/dir/?api=1' +
+        '&origin=' + encodeURIComponent("אבו ג'אנם, פאולוס השישי 106, נצרת") +
+        '&destination=' + encodeURIComponent('ממתקי בני אבו אלסעיד אלמוכתאר, פאולוס השישי 112, נצרת') +
+        '&waypoints=' + encodeURIComponent([
+          'שוק נצרת, נצרת',
+          'המסגד הלבן, נצרת',
+          'Elbabour spices, נצרת',
+          'כנסיית הבשורה, אל בישארה 12, נצרת',
+          'אלמשהדאוי מאפיה, אל בישארה 49, נצרת',
+          'כיכר המעיין מרים, נצרת'
+        ].join('|')) +
+        '&travelmode=walking';
+
+      const GMAPS_PARKING_LOOP_URL =
+        'https://www.google.com/maps/dir/?api=1' +
+        '&origin=' + encodeURIComponent('חניון המרכז נצרת, אכסאל 9, נצרת') +
+        '&destination=' + encodeURIComponent('חניון המרכז נצרת, אכסאל 9, נצרת') +
+        '&waypoints=' + encodeURIComponent([
+          "אבו ג'אנם, פאולוס השישי 106, נצרת",
+          'שוק נצרת, נצרת',
+          'Elbabour spices, נצרת',
+          'כנסיית הבשורה, אל בישארה 12, נצרת',
+          'אלמשהדאוי מאפיה, אל בישארה 49, נצרת',
+          'כיכר המעיין מרים, נצרת',
+          'ממתקי בני אבו אלסעיד אלמוכתאר, פאולוס השישי 112, נצרת'
+        ].join('|')) +
+        '&travelmode=walking';
+
+      const GMAPS_DRIVE_BIG_URL =
+        'https://www.google.com/maps/dir/?api=1' +
+        '&origin=' + encodeURIComponent('חניון המרכז נצרת, אכסאל 9, נצרת') +
+        '&destination=' + encodeURIComponent('BIG FASHION ביג פאשן נצרת, תופיק זיאד 53, נצרת') +
+        '&travelmode=driving';
+
+      // הטקסט הקצר והמסודר לשיתוף בוואטסאפ המשפחתי
+      const WHATSAPP_MESSAGE = [
+        '🎄 טיול משפחתי בנצרת – שבת, 26.12',
+        '🌤️ 18–19°C בצהריים, קריר בערב (כ־13–16°C) — תביאו עליונית חמה ומטרייה קטנה ליתר ביטחון.',
+        '',
+        "1️⃣ 13:30 | צהריים קלילים: אבו ג'אנם (פאולוס השישי 106, עד 16:45)",
+        '2️⃣ 14:30 | שוק נצרת, המסגד הלבן מבחוץ ו־Elbabour spices (רח׳ 6010 22 — השוק עד 16:00, החנות עד 16:30)',
+        '3️⃣ 15:35 | כנסיית הבשורה (אל בישארה 12 — לפני הסגירה ב־16:45)',
+        '4️⃣ 16:15 | מאפיית אלמשהדאוי (אל בישארה 49 — מאפים חמים לדרך, טייקאוויי בלבד)',
+        '5️⃣ 16:45 | כיכר המעיין מרים — עץ חג המולד והאורות מיד אחרי השקיעה (~16:39)',
+        '6️⃣ 17:15 | כנאפה: ממתקי בני אבו אלסעיד אלמוכתאר (פאולוס השישי 112 — ישיבה בפנים, פתוח עד חצות)',
+        '7️⃣ 18:00 | BIG FASHION נצרת — אורות חג וקניות (פתוח עד 23:00)',
+        '',
+        '🚗 חניה מומלצת במרכז: חניון המרכז (אכסאל 9) או חניון אלריאד (אל בישארה 49).',
+        '🗺️ מדריך ומפה אינטראקטיבית: https://savihay.github.io/nazareth-2026/',
+        '📍 מסלול ההליכה ב־Google Maps: ' + GMAPS_WALK_ROUTE_URL
+      ].join('\n');
+
+      // מפתחות לשמירה מקומית מאובטחת (בתוך try/catch למקרה של חסימת אחסון ב-iFrame)
+      const STORAGE_KEYS = {
+        theme: 'nazareth2026_theme',
+        visited: 'nazareth2026_visited',
+        packing: 'nazareth2026_packing'
+      };
+
+      const TOTAL_STOPS = 7;
+      let toastTimer = null;
+
+      /**
+       * קריאה מאובטחת מ-localStorage
+       */
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      /**
+       * כתיבה מאובטחת ל-localStorage
+       */
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // מתעלמים בשקט במקרה שסביבת התצוגה חוסמת אחסון מקומי
+        }
+      }
+
+      /**
+       * הצגת הודעת Toast זמנית וידידותית במקום alert()
+       */
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        if (!toast || !toastText) return;
+
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-4');
+        }, 2600);
+      }
+
+      /**
+       * העתקה ללוח באמצעות document.execCommand('copy') לעמידות גבוהה גם ב-iFrame
+       */
+      function copyTextToClipboard(text, successMsg) {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.setAttribute('readonly', '');
+          textArea.style.position = 'fixed';
+          textArea.style.top = '-9999px';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textArea);
+
+          if (ok) {
+            showToast(successMsg || 'הודעת הוואטסאפ הועתקה ללוח!');
+          } else {
+            showToast('לא ניתן היה להעתיק אוטומטית — סמנו את הטקסט למטה');
+          }
+        } catch (err) {
+          showToast('לא ניתן היה להעתיק אוטומטית — סמנו את הטקסט למטה');
+        }
+      }
+
+      /**
+       * ניהול מצב תצוגה ("מצב יום" / "אורות ערב")
+       */
+      function initTheme() {
+        const html = document.documentElement;
+        const label = document.getElementById('themeToggleLabel');
+        const toggleBtn = document.getElementById('themeToggle');
+
+        function applyTheme(mode) {
+          if (mode === 'dark') {
+            html.classList.add('dark');
+            if (label) label.textContent = 'מצב יום';
+          } else {
+            html.classList.remove('dark');
+            if (label) label.textContent = 'אורות ערב';
+          }
+        }
+
+        // זיהוי העדפה שמורה או העדפת מערכת
+        const saved = safeGetStorage(STORAGE_KEYS.theme, '');
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyTheme('dark');
+        } else {
+          applyTheme('light');
+        }
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            const isDark = html.classList.contains('dark');
+            const nextMode = isDark ? 'light' : 'dark';
+            applyTheme(nextMode);
+            safeSetStorage(STORAGE_KEYS.theme, nextMode);
+            showToast(nextMode === 'dark' ? 'מצב אורות ערב פעיל ✨' : 'מצב יום בהיר פעיל');
+          });
+        }
+      }
+
+      /**
+       * מילוי תיבת הוואטסאפ וקישורי השיתוף הישירים
+       */
+      function initShareTools() {
+        const waPreview = document.getElementById('waPreviewText');
+        if (waPreview) {
+          waPreview.textContent = WHATSAPP_MESSAGE;
+        }
+
+        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(WHATSAPP_MESSAGE);
+        const heroWa = document.getElementById('heroWaLink');
+        const bottomWa = document.getElementById('bottomWaLink');
+        if (heroWa) heroWa.href = waUrl;
+        if (bottomWa) bottomWa.href = waUrl;
+
+        const heroCopyBtn = document.getElementById('heroCopyBtn');
+        const copyShareBtn = document.getElementById('copyShareBtn');
+        const nativeShareBtn = document.getElementById('nativeShareBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        if (heroCopyBtn) {
+          heroCopyBtn.addEventListener('click', function () {
+            copyTextToClipboard(WHATSAPP_MESSAGE, 'המסלול הועתק לוואטסאפ!');
+          });
+        }
+
+        if (copyShareBtn) {
+          copyShareBtn.addEventListener('click', function () {
+            copyTextToClipboard(WHATSAPP_MESSAGE, 'הודעת הוואטסאפ הועתקה ללוח!');
+          });
+        }
+
+        if (nativeShareBtn) {
+          nativeShareBtn.addEventListener('click', function () {
+            try {
+              if (navigator.share) {
+                navigator.share({
+                  title: 'מסלול משפחתי בנצרת – שבת, 26.12',
+                  text: WHATSAPP_MESSAGE
+                }).catch(function () {
+                  // המשתמש ביטל את השיתוף — אין צורך בהתראה
+                });
+              } else {
+                copyTextToClipboard(WHATSAPP_MESSAGE, 'הועתק לשיתוף ידני (דפדפן לא תומך בשיתוף ישיר)');
+              }
+            } catch (err) {
+              copyTextToClipboard(WHATSAPP_MESSAGE, 'הועתק לשיתוף!');
+            }
+          });
+        }
+
+        if (printBtn) {
+          printBtn.addEventListener('click', function () {
+            try {
+              window.print();
+            } catch (err) {
+              showToast('השתמשו בפקודת ההדפסה של הדפדפן (Ctrl/Cmd + P)');
+            }
+          });
+        }
+      }
+
+      /**
+       * סינון כרטיסי תחנות לפי קטגוריה
+       */
+      function initFilters() {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.stop-card');
+
+        const activeClasses = ['bg-pine-800', 'text-white', 'dark:bg-amber-400', 'dark:text-pine-950', 'shadow-sm'];
+        const inactiveClasses = ['bg-white', 'dark:bg-slate-900', 'text-stone-600', 'dark:text-stone-300', 'border', 'border-stone-200', 'dark:border-slate-700'];
+
+        filterBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = btn.getAttribute('data-filter');
+
+            filterBtns.forEach(function (other) {
+              other.classList.remove.apply(other.classList, activeClasses);
+              other.classList.add.apply(other.classList, inactiveClasses);
+            });
+            btn.classList.remove.apply(btn.classList, inactiveClasses);
+            btn.classList.add.apply(btn.classList, activeClasses);
+
+            cards.forEach(function (card) {
+              const cat = card.getAttribute('data-category');
+              if (target === 'all' || cat === target) {
+                card.classList.remove('hidden');
+              } else {
+                card.classList.add('hidden');
+              }
+            });
+          });
+        });
+      }
+
+      /**
+       * מעקב ביקורים אינטראקטיבי ("ביקרנו!") עם פס התקדמות
+       */
+      function initVisitedTracker() {
+        let visited = [];
+        try {
+          const raw = safeGetStorage(STORAGE_KEYS.visited, '[]');
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) visited = parsed;
+        } catch (err) {
+          visited = [];
+        }
+
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+        const navProgressText = document.getElementById('navProgressText');
+        const resetBtn = document.getElementById('resetProgressBtn');
+        const checkBtns = document.querySelectorAll('.check-btn');
+
+        function renderProgress() {
+          const count = visited.length;
+          const pct = Math.round((count / TOTAL_STOPS) * 100);
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (progressLabel) progressLabel.textContent = count + ' מתוך ' + TOTAL_STOPS + ' תחנות';
+          if (navProgressText) navProgressText.textContent = count + '/' + TOTAL_STOPS + ' תחנות';
+          if (resetBtn) {
+            if (count > 0) resetBtn.classList.remove('hidden');
+            else resetBtn.classList.add('hidden');
+          }
+
+          checkBtns.forEach(function (btn) {
+            const id = btn.getAttribute('data-check-btn');
+            const icon = btn.querySelector('.check-icon');
+            const text = btn.querySelector('.check-text');
+            const card = btn.closest('.stop-card');
+            const isChecked = visited.indexOf(id) !== -1;
+
+            if (isChecked) {
+              btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'dark:bg-emerald-500', 'dark:text-slate-950', 'dark:border-emerald-500');
+              btn.classList.remove('text-stone-600', 'dark:text-stone-300', 'border-stone-200', 'dark:border-slate-700');
+              if (icon) {
+                icon.textContent = '✓';
+                icon.classList.add('bg-white/25', 'border-transparent');
+              }
+              if (text) text.textContent = 'ביקרנו!';
+              if (card) card.classList.add('opacity-90');
+            } else {
+              btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'dark:bg-emerald-500', 'dark:text-slate-950', 'dark:border-emerald-500');
+              btn.classList.add('text-stone-600', 'dark:text-stone-300', 'border-stone-200', 'dark:border-slate-700');
+              if (icon) {
+                icon.textContent = '';
+                icon.classList.remove('bg-white/25', 'border-transparent');
+              }
+              if (text) text.textContent = 'סימון ביקור';
+              if (card) card.classList.remove('opacity-90');
+            }
+          });
+        }
+
+        checkBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-check-btn');
+            const idx = visited.indexOf(id);
+            if (idx === -1) {
+              visited.push(id);
+              showToast(visited.length === TOTAL_STOPS ? 'כל הכבוד! סיימתם את כל המסלול 🎄' : 'התחנה סומנה!');
+            } else {
+              visited.splice(idx, 1);
+            }
+            safeSetStorage(STORAGE_KEYS.visited, JSON.stringify(visited));
+            renderProgress();
+          });
+        });
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            visited = [];
+            safeSetStorage(STORAGE_KEYS.visited, '[]');
+            renderProgress();
+            showToast('סימוני התחנות אופסו');
+          });
+        }
+
+        renderProgress();
+      }
+
+      /**
+       * שמירת מצב רשימת ההתארגנות ("מה כדאי להביא?")
+       */
+      function initPackingChecklist() {
+        let state = {};
+        try {
+          const raw = safeGetStorage(STORAGE_KEYS.packing, '{}');
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') state = parsed;
+        } catch (err) {
+          state = {};
+        }
+
+        const checkboxes = document.querySelectorAll('.pack-item');
+        checkboxes.forEach(function (box) {
+          const key = box.getAttribute('data-pack');
+          if (state[key]) {
+            box.checked = true;
+            const span = box.nextElementSibling;
+            if (span) span.classList.add('line-through', 'opacity-60');
+          }
+
+          box.addEventListener('change', function () {
+            state[key] = box.checked;
+            const span = box.nextElementSibling;
+            if (span) {
+              if (box.checked) span.classList.add('line-through', 'opacity-60');
+              else span.classList.remove('line-through', 'opacity-60');
+            }
+            safeSetStorage(STORAGE_KEYS.packing, JSON.stringify(state));
+          });
+        });
+      }
+
+      /**
+       * אתחול מפת המסלול האינטראקטיבית וקישורי Google Maps Directions
+       */
+      function initRouteMap() {
+        const walkBtn = document.getElementById('gmapsWalkRouteBtn');
+        const loopBtn = document.getElementById('gmapsParkingLoopBtn');
+        const driveBtn = document.getElementById('gmapsDriveBigBtn');
+        if (walkBtn) walkBtn.href = GMAPS_WALK_ROUTE_URL;
+        if (loopBtn) loopBtn.href = GMAPS_PARKING_LOOP_URL;
+        if (driveBtn) driveBtn.href = GMAPS_DRIVE_BIG_URL;
+
+        const mapEl = document.getElementById('routeMap');
+        if (!mapEl || typeof window.L === 'undefined') return;
+
+        const map = L.map('routeMap', {
+          scrollWheelZoom: false
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(map);
+
+        const STOPS = [
+          {
+            label: '1',
+            time: '13:30',
+            name: "אבו ג'אנם",
+            addr: 'פאולוס השישי 106',
+            coords: [32.70204, 35.29923],
+            color: '#134232',
+            textColor: '#ffffff',
+            anchor: '#stop-1',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4d0b046fe09b:0x2969ac5fc1002511?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '2',
+            time: '14:30',
+            name: 'שוק נצרת והמסגד הלבן',
+            addr: 'לב העיר העתיקה',
+            coords: [32.70347, 35.29766],
+            color: '#134232',
+            textColor: '#ffffff',
+            anchor: '#stop-2',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b7de741a7:0x7845a46e3d8413d9?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '2ב',
+            time: '14:55',
+            name: 'Elbabour spices',
+            addr: 'רח׳ 6010 22 · תבלינים',
+            coords: [32.70450, 35.29960],
+            color: '#1f6e52',
+            textColor: '#ffffff',
+            anchor: '#stop-2',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b88af382b:0x808ee09dd365d65a?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '3',
+            time: '15:35',
+            name: 'כנסיית הבשורה',
+            addr: 'אל בישארה 12 · עד 16:45',
+            coords: [32.70204, 35.29783],
+            color: '#134232',
+            textColor: '#ffffff',
+            anchor: '#stop-3',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b5b3099fb:0xb46d3067d8d83e05?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '4',
+            time: '16:15',
+            name: 'אלמשהדאוי מאפיה',
+            addr: 'אל בישארה 49 · טייקאוויי',
+            coords: [32.70552, 35.30038],
+            color: '#134232',
+            textColor: '#ffffff',
+            anchor: '#stop-4',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2a2bce8e65:0x3f583722623032c9?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '5',
+            time: '16:45',
+            name: 'כיכר המעיין מרים',
+            addr: 'עץ החג והאורות · אחרי השקיעה',
+            coords: [32.70610, 35.30132],
+            color: '#f59e0b',
+            textColor: '#071b15',
+            anchor: '#stop-5',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c29eb147d27:0xb23331b346e90198?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '6',
+            time: '17:15',
+            name: 'ממתקי אלמוכתאר (ישיבה)',
+            addr: 'פאולוס השישי 112 · כנאפה',
+            coords: [32.70235, 35.29955],
+            color: '#f59e0b',
+            textColor: '#071b15',
+            anchor: '#stop-6',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4c2b19ce6cf1:0xa4ee3f322e720806?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            label: '7',
+            time: '18:00',
+            name: 'BIG FASHION נצרת',
+            addr: 'תופיק זיאד 53 · נסיעה ברכב',
+            coords: [32.69534, 35.29830],
+            color: '#0284c7',
+            textColor: '#ffffff',
+            anchor: '#stop-7',
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4dd5c37ede77:0xc5cab1801bfde4d7?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          }
+        ];
+
+        const PARKINGS = [
+          {
+            name: 'חניון המרכז נצרת',
+            addr: 'אכסאל 9 · 07:00–22:00',
+            coords: [32.70035, 35.29829],
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4d8f8913258d:0xff95215c3e35a594?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          },
+          {
+            name: 'חניון אלריאד',
+            addr: 'אל בישארה 49 · 08:00–20:00',
+            coords: [32.70528, 35.30058],
+            mapsUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x151c4dd377072cb9:0x4dec078c4a26e880?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+          }
+        ];
+
+        // קו מסלול הליכה (1–6)
+        const walkCoords = STOPS.slice(0, 7).map(function (s) { return s.coords; });
+        L.polyline(walkCoords, {
+          color: '#195742',
+          weight: 4,
+          opacity: 0.85
+        }).addTo(map);
+
+        // קו מקווקו לנסיעה ברכב לתחנה 7
+        L.polyline([STOPS[6].coords, STOPS[7].coords], {
+          color: '#0284c7',
+          weight: 3.5,
+          opacity: 0.8,
+          dashArray: '8 8'
+        }).addTo(map);
+
+        // הוספת סמני תחנות
+        STOPS.forEach(function (stop) {
+          const icon = L.divIcon({
+            className: '',
+            html: '<div style="width:30px;height:30px;border-radius:9999px;background:' + stop.color + ';color:' + stop.textColor + ';font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2.5px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.3);">' + stop.label + '</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+            popupAnchor: [0, -14]
+          });
+
+          const popupHtml =
+            '<div style="min-width:170px;">' +
+              '<div style="font-size:11px;font-weight:700;color:#1f6e52;margin-bottom:2px;">תחנה ' + stop.label + ' · ' + stop.time + '</div>' +
+              '<div style="font-size:14px;font-weight:800;color:#1c1917;margin-bottom:2px;">' + stop.name + '</div>' +
+              '<div style="font-size:12px;color:#57534e;margin-bottom:8px;">' + stop.addr + '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<a href="' + stop.mapsUrl + '" target="_blank" rel="noopener noreferrer" style="background:#134232;color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;text-decoration:none;">Google Maps</a>' +
+                '<a href="' + stop.anchor + '" style="background:#f5f5f4;color:#1c1917;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;text-decoration:none;">פרטים</a>' +
+              '</div>' +
+            '</div>';
+
+          L.marker(stop.coords, { icon: icon }).addTo(map).bindPopup(popupHtml);
+        });
+
+        // הוספת סמני חניונים
+        PARKINGS.forEach(function (p) {
+          const pIcon = L.divIcon({
+            className: '',
+            html: '<div style="width:26px;height:26px;border-radius:8px;background:#334155;color:#ffffff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);">P</div>',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+            popupAnchor: [0, -12]
+          });
+
+          const popupHtml =
+            '<div style="min-width:160px;">' +
+              '<div style="font-size:11px;font-weight:700;color:#0284c7;margin-bottom:2px;">חניה מומלצת</div>' +
+              '<div style="font-size:14px;font-weight:800;color:#1c1917;margin-bottom:2px;">' + p.name + '</div>' +
+              '<div style="font-size:12px;color:#57534e;margin-bottom:8px;">' + p.addr + '</div>' +
+              '<a href="' + p.mapsUrl + '" target="_blank" rel="noopener noreferrer" style="background:#0284c7;color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;text-decoration:none;display:inline-block;">ניווט לחניון</a>' +
+            '</div>';
+
+          L.marker(p.coords, { icon: pIcon }).addTo(map).bindPopup(popupHtml);
+        });
+
+        const walkBounds = L.latLngBounds(walkCoords.concat([PARKINGS[0].coords]));
+        const allBounds = L.latLngBounds(STOPS.map(function (s) { return s.coords; }).concat([PARKINGS[0].coords]));
+
+        // ברירת מחדל: מיקוד באזור ההליכה 1–6
+        map.fitBounds(walkBounds, { padding: [32, 32] });
+
+        // כפתורי מעבר תצוגת מפה (הליכה / כל המסלול)
+        const viewBtns = document.querySelectorAll('.map-view-btn');
+        const activeBtnClasses = ['bg-pine-800', 'text-white', 'dark:bg-amber-400', 'dark:text-pine-950'];
+        const inactiveBtnClasses = ['bg-stone-100', 'dark:bg-slate-800', 'text-stone-600', 'dark:text-stone-300'];
+
+        viewBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const view = btn.getAttribute('data-map-view');
+            viewBtns.forEach(function (other) {
+              other.classList.remove.apply(other.classList, activeBtnClasses);
+              other.classList.add.apply(other.classList, inactiveBtnClasses);
+            });
+            btn.classList.remove.apply(btn.classList, inactiveBtnClasses);
+            btn.classList.add.apply(btn.classList, activeBtnClasses);
+
+            if (view === 'all') {
+              map.fitBounds(allBounds, { padding: [32, 32] });
+            } else {
+              map.fitBounds(walkBounds, { padding: [32, 32] });
+            }
+          });
+        });
+      }
+
+      // הפעלת כל הרכיבים מיד בטעינת העמוד
+      document.addEventListener('DOMContentLoaded', function () {
+        initTheme();
+        initRouteMap();
+        initShareTools();
+        initFilters();
+        initVisitedTracker();
+        initPackingChecklist();
+      });
+    })();
+  </script>
+</body>
+</html>
